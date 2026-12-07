@@ -1,0 +1,11 @@
+{
+  "name": "harnesspro-coingecko-nodes",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "example": "node --env-file=.env --import tsx example/run.ts",
+    "test": "node --import tsx --test 'src/**/*.test.ts'"
+  },
+  "dependencies": { "zod": "^4.0.0" },
+  "devDependencies": { "tsx": "^4.19.0", "typescript": "^5.6.0", "@types/node": "^22.0.0" }
+}

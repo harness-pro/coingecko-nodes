@@ -1,0 +1,21 @@
+{
+  "nodes": [
+    { "type": "schedule", "name": "trigger", "params": { "every": "15m" } },
+    { "type": "pools", "name": "pools", "params": { "sort": "trending1h", "limit": 5, "minLiquidityUsd": 20000, "minVolume24hUsd": 50000, "maxAgeHours": 72, "minHolders": 200, "maxTop10HoldersPct": 35 } },
+    { "type": "tokenCheck", "name": "check", "params": { "mint": "{{ item.pools.mint }}" } },
+    { "type": "if", "name": "noMint", "params": { "left": "{{ item.check.canMint }}", "operator": "==", "right": false } },
+    { "type": "if", "name": "noFreeze", "params": { "left": "{{ item.check.canFreeze }}", "operator": "==", "right": false } },
+    { "type": "if", "name": "goodScore", "params": { "left": "{{ item.check.gtScore }}", "operator": ">=", "right": 60 } },
+    { "type": "if", "name": "spread", "params": { "left": "{{ item.check.top10HoldersPct }}", "operator": "<=", "right": 35 } },
+    { "type": "buy", "name": "buy", "params": { "mode": "paper", "mint": "{{ item.pools.mint }}", "symbol": "{{ item.pools.symbol }}", "amountUsd": 25, "takeProfitPct": 40, "stopLossPct": 15 } }
+  ],
+  "edges": [
+    { "source": "trigger", "target": "pools" },
+    { "source": "pools", "target": "check" },
+    { "source": "check", "target": "noMint" },
+    { "source": "noMint", "sourcePort": "true", "target": "noFreeze" },
+    { "source": "noFreeze", "sourcePort": "true", "target": "goodScore" },
+    { "source": "goodScore", "sourcePort": "true", "target": "spread" },
+    { "source": "spread", "sourcePort": "true", "target": "buy" }
+  ]
+}
